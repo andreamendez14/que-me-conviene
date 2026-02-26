@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¿Qué Me Conviene? — Comparador de Gadgets MX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ──────────────────────────────────────────
+       TOKENS DE DISEÑO
+    ────────────────────────────────────────── */
+    :root {
+      --bg: #0a0a0f;
+      --accent: #00e5a0;
+      --accent-dim: rgba(0, 229, 160, 0.12);
+      --card-bg: #13131a;
+      --card-hover: #16161f;
+      --border: rgba(255, 255, 255, 0.06);
+      --border-accent: rgba(0, 229, 160, 0.4);
+      --text: #e8e8f0;
+      --muted: #6b6b80;
+      --danger: #ff4d6a;
+      --font-title: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    /* ──────────────────────────────────────────
+       RESET & BASE
+    ────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ──────────────────────────────────────────
+       GRID DE FONDO DECORATIVO
+    ────────────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 800px;
+      height: 800px;
+      background: radial-gradient(ellipse, rgba(0, 229, 160, 0.06) 0%, transparent 65%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ──────────────────────────────────────────
+       LAYOUT PRINCIPAL
+    ────────────────────────────────────────── */
+    #app {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+
+    /* ──────────────────────────────────────────
+       HEADER
+    ────────────────────────────────────────── */
+    #header {
+      text-align: center;
+      margin-bottom: 56px;
+      animation: fadeIn 0.6s ease both;
+    }
+
+    .logo-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-dim);
+      border: 1px solid var(--border-accent);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-family: var(--font-title);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+    }
+
+    .logo-chip::before { content: '✦'; font-size: 10px; }
+
+    h1 {
+      font-family: var(--font-title);
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    h1 span { color: var(--accent); }
+
+    .tagline {
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 400;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* ──────────────────────────────────────────
+       SECCIONES / STEPS
+    ────────────────────────────────────────── */
+    .step {
+      display: none;
+      animation: fadeIn 0.5s ease both;
+    }
+
+    .step.active { display: block; }
+
+    .step-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent-dim);
+      border: 1px solid var(--border-accent);
+      color: var(--accent);
+      font-family: var(--font-title);
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      font-family: var(--font-title);
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    /* ──────────────────────────────────────────
+       STEP 1 — PRESUPUESTO
+    ────────────────────────────────────────── */
+    .budget-input-wrap {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .currency-prefix {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-title);
+      font-weight: 700;
+      font-size: 1.4rem;
+      color: var(--accent);
+      pointer-events: none;
+    }
+
+    #budget-input {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 20px 20px 48px;
+      font-family: var(--font-title);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.3s;
+      -moz-appearance: textfield;
+    }
+
+    #budget-input::-webkit-outer-spin-button,
+    #budget-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    #budget-input:focus { border-color: var(--border-accent); }
+
+    #budget-input::placeholder { color: var(--muted); font-size: 1.6rem; }
+
+    .quick-amounts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .quick-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 8px 18px;
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .quick-btn:hover {
+      border-color: var(--border-accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    /* ──────────────────────────────────────────
+       STEP 2 — CATEGORÍA
+    ────────────────────────────────────────── */
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .category-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+    }
+
+    .category-card:hover {
+      border-color: var(--border-accent);
+      background: var(--card-hover);
+      transform: translateY(-2px);
+    }
+
+    .category-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .category-emoji {
+      font-size: 2.8rem;
+      display: block;
+      margin-bottom: 10px;
+      line-height: 1;
+    }
+
+    .category-name {
+      font-family: var(--font-title);
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .category-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* ──────────────────────────────────────────
+       STEP 3 — FILTROS
+    ────────────────────────────────────────── */
+    #filters-container {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      margin-bottom: 32px;
+    }
+
+    .filter-group { /* rendered by JS */ }
+
+    .filter-label {
+      font-family: var(--font-title);
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .filter-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .filter-option {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 9px 20px;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .filter-option:hover {
+      border-color: rgba(0, 229, 160, 0.3);
+      color: var(--text);
+    }
+
+    .filter-option.selected {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    /* ──────────────────────────────────────────
+       BOTONES PRIMARIOS
+    ────────────────────────────────────────── */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 14px 32px;
+      font-family: var(--font-title);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: #00ffb3;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(0, 229, 160, 0.25);
+    }
+
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 28px;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-accent);
+      color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn-row .btn-secondary { flex-shrink: 0; }
+    .btn-row .btn-primary { flex: 1; }
+
+    /* ──────────────────────────────────────────
+       LOADING OVERLAY
+    ────────────────────────────────────────── */
+    #loading {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 15, 0.92);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    #loading.active { display: flex; }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    .loading-text {
+      font-family: var(--font-title);
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .loading-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: -16px;
+    }
+
+    /* ──────────────────────────────────────────
+       RESULTS
+    ────────────────────────────────────────── */
+    #results {
+      display: none;
+      animation: fadeIn 0.6s ease both;
+    }
+
+    #results.active { display: block; }
+
+    /* AI Summary Card */
+    .ai-summary-card {
+      background: linear-gradient(135deg, rgba(0, 229, 160, 0.08) 0%, var(--card-bg) 60%);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ai-summary-card::before {
+      content: '✦';
+      position: absolute;
+      top: -20px;
+      right: -10px;
+      font-size: 100px;
+      color: rgba(0, 229, 160, 0.04);
+      pointer-events: none;
+    }
+
+    .ai-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-dim);
+      border: 1px solid var(--border-accent);
+      border-radius: 100px;
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .ai-chip::before { content: '◈'; }
+
+    .ai-summary-text {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--text);
+    }
+
+    .ai-summary-text strong { color: var(--accent); font-weight: 600; }
+
+    /* Results header */
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .results-title {
+      font-family: var(--font-title);
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .results-count {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Product grid */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    /* Product card */
+    .product-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 0.3s;
+      animation: slideUp 0.5s ease both;
+    }
+
+    .product-card:hover {
+      border-color: var(--border-accent);
+      background: var(--card-hover);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .product-card:hover { border-bottom: 2px solid var(--accent); }
+
+    .product-emoji {
+      font-size: 2.5rem;
+      line-height: 1;
+    }
+
+    .product-name {
+      font-family: var(--font-title);
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .product-price {
+      font-family: var(--font-title);
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .product-price-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 400;
+      font-family: var(--font-body);
+    }
+
+    .product-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.5;
+      flex: 1;
+    }
+
+    .product-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .product-tag {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .product-score {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .score-bar {
+      flex: 1;
+      height: 4px;
+      background: var(--border);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+
+    .score-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 100px;
+      transition: width 0.8s ease;
+    }
+
+    .product-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .btn-ml {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(255, 230, 0, 0.1);
+      border: 1px solid rgba(255, 230, 0, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      color: #ffe600;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .btn-ml:hover {
+      background: rgba(255, 230, 0, 0.18);
+      border-color: rgba(255, 230, 0, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .btn-amazon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(255, 153, 0, 0.1);
+      border: 1px solid rgba(255, 153, 0, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      color: #FF9900;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .btn-amazon:hover {
+      background: rgba(255, 153, 0, 0.18);
+      border-color: rgba(255, 153, 0, 0.5);
+      transform: translateY(-1px);
+    }
+
+    /* Best match badge */
+    .badge-best {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--accent-dim);
+      border: 1px solid var(--border-accent);
+      border-radius: 100px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      align-self: flex-start;
+    }
+
+    /* Savings tip card */
+    .savings-card {
+      background: linear-gradient(135deg, rgba(255, 200, 0, 0.06) 0%, var(--card-bg) 70%);
+      border: 1px solid rgba(255, 200, 0, 0.2);
+      border-radius: var(--radius);
+      padding: 28px;
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      margin-bottom: 32px;
+    }
+
+    .savings-icon {
+      font-size: 2rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .savings-content {}
+
+    .savings-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #ffc800;
+      margin-bottom: 6px;
+    }
+
+    .savings-title {
+      font-family: var(--font-title);
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 8px;
+    }
+
+    .savings-text {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* Restart button area */
+    .restart-area {
+      text-align: center;
+      padding-top: 8px;
+    }
+
+    /* ──────────────────────────────────────────
+       ANIMACIONES
+    ────────────────────────────────────────── */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Stagger para product cards */
+    .product-card:nth-child(1) { animation-delay: 0.05s; }
+    .product-card:nth-child(2) { animation-delay: 0.10s; }
+    .product-card:nth-child(3) { animation-delay: 0.15s; }
+    .product-card:nth-child(4) { animation-delay: 0.20s; }
+    .product-card:nth-child(5) { animation-delay: 0.25s; }
+    .product-card:nth-child(6) { animation-delay: 0.30s; }
+
+    /* ──────────────────────────────────────────
+       NO RESULTS
+    ────────────────────────────────────────── */
+    .no-results {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--muted);
+    }
+
+    .no-results-emoji { font-size: 3rem; margin-bottom: 16px; }
+    .no-results h3 { font-family: var(--font-title); font-size: 1.2rem; color: var(--text); margin-bottom: 8px; }
+
+    /* ──────────────────────────────────────────
+       RESPONSIVE
+    ────────────────────────────────────────── */
+    @media (max-width: 520px) {
+      #app { padding: 28px 16px 60px; }
+      h1 { font-size: 1.9rem; }
+      .category-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .category-card { padding: 20px 14px; }
+      .products-grid { grid-template-columns: 1fr; }
+      .savings-card { flex-direction: column; gap: 12px; }
+      .btn-row { flex-direction: column-reverse; }
+      .btn-row .btn-secondary { width: 100%; }
+    }
+
+    /* ──────────────────────────────────────────
+       SCROLLBAR (Webkit)
+    ────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 100px; }
+  </style>
+</head>
+
+<body>
+
+  <!-- OVERLAY DE CARGA -->
+  <div id="loading">
+    <div class="spinner"></div>
+    <div class="loading-text">Analizando opciones…</div>
+    <div class="loading-sub">Buscando las mejores recomendaciones para ti</div>
+  </div>
+
+  <div id="app">
+
+    <!-- HEADER -->
+    <header id="header">
+      <div class="logo-chip">Comparador MX</div>
+      <h1>¿Qué Me <span>Conviene?</span></h1>
+      <p class="tagline">Encuentra el gadget perfecto para tu presupuesto y necesidades — sin publicidad, sin rollos.</p>
+    </header>
+
+    <!-- STEP 1: PRESUPUESTO -->
+    <section id="step-1" class="step active">
+      <div class="step-label">
+        <div class="step-num">1</div>
+        <h2 class="step-title">¿Cuánto quieres gastar?</h2>
+      </div>
+
+      <div class="budget-input-wrap">
+        <span class="currency-prefix">$</span>
+        <input
+          type="number"
+          id="budget-input"
+          placeholder="10,000"
+          min="0"
+          step="500"
+          inputmode="numeric"
+        />
+      </div>
+
+      <div class="quick-amounts">
+        <button class="quick-btn" onclick="setQuickAmount(2000)">$2,000</button>
+        <button class="quick-btn" onclick="setQuickAmount(5000)">$5,000</button>
+        <button class="quick-btn" onclick="setQuickAmount(10000)">$10,000</button>
+        <button class="quick-btn" onclick="setQuickAmount(15000)">$15,000</button>
+        <button class="quick-btn" onclick="setQuickAmount(25000)">$25,000</button>
+      </div>
+
+      <button class="btn-primary" onclick="goToStep2()">
+        Continuar →
+      </button>
+    </section>
+
+    <!-- STEP 2: CATEGORÍA -->
+    <section id="step-2" class="step">
+      <div class="step-label">
+        <div class="step-num">2</div>
+        <h2 class="step-title">¿Qué tipo de gadget buscas?</h2>
+      </div>
+
+      <div class="category-grid">
+        <div class="category-card" onclick="selectCategory('celular')">
+          <span class="category-emoji">📱</span>
+          <div class="category-name">Celular</div>
+          <div class="category-desc">Smartphones de todas las gamas</div>
+        </div>
+        <div class="category-card" onclick="selectCategory('laptop')">
+          <span class="category-emoji">💻</span>
+          <div class="category-name">Laptop</div>
+          <div class="category-desc">Para trabajo, estudio o diseño</div>
+        </div>
+        <div class="category-card" onclick="selectCategory('audifonos')">
+          <span class="category-emoji">🎧</span>
+          <div class="category-name">Audífonos</div>
+          <div class="category-desc">Diadema, intraurales o TWS</div>
+        </div>
+        <div class="category-card" onclick="selectCategory('tablet')">
+          <span class="category-emoji">📟</span>
+          <div class="category-name">Tablet</div>
+          <div class="category-desc">iPad y Android de todos los tamaños</div>
+        </div>
+      </div>
+
+      <button class="btn-secondary" onclick="goBack(1)">← Cambiar presupuesto</button>
+    </section>
+
+    <!-- STEP 3: FILTROS -->
+    <section id="step-3" class="step">
+      <div class="step-label">
+        <div class="step-num">3</div>
+        <h2 class="step-title">Cuéntame más sobre lo que buscas</h2>
+      </div>
+
+      <div id="filters-container">
+        <!-- Se rellena con JS -->
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="goBack(2)">← Atrás</button>
+        <button class="btn-primary" onclick="submitFilters()">Ver mis opciones →</button>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section id="results">
+      <!-- AI Summary -->
+      <div class="ai-summary-card">
+        <div class="ai-chip">Resumen</div>
+        <p class="ai-summary-text" id="ai-summary-text"></p>
+      </div>
+
+      <!-- Product grid header -->
+      <div class="results-header">
+        <div class="results-title">Opciones recomendadas</div>
+        <div class="results-count" id="results-count"></div>
+      </div>
+
+      <!-- Products -->
+      <div class="products-grid" id="products-grid"></div>
+
+      <!-- Savings tip -->
+      <div class="savings-card" id="savings-card">
+        <div class="savings-icon">💡</div>
+        <div class="savings-content">
+          <div class="savings-label">Tip de ahorro</div>
+          <div class="savings-title">Ahorra hasta 40% con estos trucos</div>
+          <div class="savings-text" id="savings-text"></div>
+        </div>
+      </div>
+
+      <!-- Restart -->
+      <div class="restart-area">
+        <button class="btn-secondary" onclick="restart()">↺ Hacer otra búsqueda</button>
+      </div>
+    </section>
+
+  </div><!-- /app -->
+
+
+  <script>
+    /* ──────────────────────────────────────────
+       ESTADO GLOBAL
+    ────────────────────────────────────────── */
+    const state = {
+      budget: 0,
+      category: '',   // 'celular' | 'laptop' | 'audifonos' | 'tablet'
+      filters: {}     // { filterId: valorSeleccionado }
+    };
+
+    /* ──────────────────────────────────────────
+       BASE DE DATOS DE PRODUCTOS
+    ────────────────────────────────────────── */
+    const products = [
+      // ─── CELULARES ───
+      {
+        id: 1,
+        nombre: 'iPhone 15',
+        categoria: 'celular',
+        precio: 19999,
+        imagen_emoji: '📱',
+        tags: ['apple', 'cámara', 'rendimiento', 'pantalla', 'fotografía', 'trabajo'],
+        descripcion: 'Chip A16 Bionic, cámara de 48 MP, Dynamic Island y USB-C. El iPhone más accesible de la línea actual.',
+        ml_query: 'iPhone 15 nuevo'
+      },
+      {
+        id: 2,
+        nombre: 'Samsung Galaxy S24 FE',
+        categoria: 'celular',
+        precio: 12999,
+        imagen_emoji: '📱',
+        tags: ['samsung', 'rendimiento', 'cámara', 'pantalla', 'fotografía', 'trabajo'],
+        descripcion: 'Pantalla AMOLED 120 Hz, Exynos 2500, cámara triple con zoom óptico 3x. La mejor gama media-alta de Samsung.',
+        ml_query: 'Samsung Galaxy S24 FE'
+      },
+      {
+        id: 3,
+        nombre: 'Samsung Galaxy A55',
+        categoria: 'celular',
+        precio: 8499,
+        imagen_emoji: '📱',
+        tags: ['samsung', 'cámara', 'batería', 'pantalla', 'fotografía', 'redes sociales'],
+        descripcion: 'Pantalla Super AMOLED 120 Hz, batería de 5000 mAh, cámara de 50 MP y resistencia IP67.',
+        ml_query: 'Samsung Galaxy A55'
+      },
+      {
+        id: 4,
+        nombre: 'Xiaomi Redmi Note 13 Pro',
+        categoria: 'celular',
+        precio: 5999,
+        imagen_emoji: '📱',
+        tags: ['xiaomi', 'cámara', 'batería', 'fotografía', 'redes sociales'],
+        descripcion: 'Cámara de 200 MP, pantalla AMOLED 120 Hz y carga rápida de 67 W. Relación calidad-precio imbatible.',
+        ml_query: 'Xiaomi Redmi Note 13 Pro'
+      },
+      {
+        id: 5,
+        nombre: 'Motorola Edge 50',
+        categoria: 'celular',
+        precio: 7499,
+        imagen_emoji: '📱',
+        tags: ['motorola', 'pantalla', 'batería', 'redes sociales', 'rendimiento'],
+        descripcion: 'Pantalla pOLED 144 Hz, batería de 4500 mAh con carga de 68 W. Diseño elegante y Android casi puro.',
+        ml_query: 'Motorola Edge 50'
+      },
+      {
+        id: 6,
+        nombre: 'Redmi 13C',
+        categoria: 'celular',
+        precio: 2999,
+        imagen_emoji: '📱',
+        tags: ['xiaomi', 'batería', 'redes sociales', 'básico'],
+        descripcion: 'Batería de 5000 mAh, pantalla de 6.74" y cámara de 50 MP. El más económico para uso cotidiano.',
+        ml_query: 'Xiaomi Redmi 13C'
+      },
+      {
+        id: 7,
+        nombre: 'Motorola Moto G54',
+        categoria: 'celular',
+        precio: 3499,
+        imagen_emoji: '📱',
+        tags: ['motorola', 'batería', 'rendimiento', 'redes sociales'],
+        descripcion: 'Procesador Dimensity 7020, pantalla Full HD+ 120 Hz y batería de 5000 mAh. Gran opción en gama básica.',
+        ml_query: 'Motorola Moto G54'
+      },
+
+      // ─── LAPTOPS ───
+      {
+        id: 8,
+        nombre: 'MacBook Air M2',
+        categoria: 'laptop',
+        precio: 22999,
+        imagen_emoji: '💻',
+        tags: ['macos', 'ligera', 'diseño', 'trabajo', 'portabilidad'],
+        descripcion: 'Chip M2 de Apple, pantalla Liquid Retina 13.6", batería de hasta 18 horas. La laptop ultradelgada por excelencia.',
+        ml_query: 'MacBook Air M2'
+      },
+      {
+        id: 9,
+        nombre: 'Dell Inspiron 15',
+        categoria: 'laptop',
+        precio: 11999,
+        imagen_emoji: '💻',
+        tags: ['windows', 'estudio', 'trabajo', 'básico'],
+        descripcion: 'Intel Core i5 de 12ª gen, 8 GB RAM, pantalla Full HD 15.6". Fiable y completa para el día a día.',
+        ml_query: 'Dell Inspiron 15 Core i5'
+      },
+      {
+        id: 10,
+        nombre: 'Lenovo IdeaPad Slim 3',
+        categoria: 'laptop',
+        precio: 7499,
+        imagen_emoji: '💻',
+        tags: ['windows', 'ligera', 'estudio', 'portabilidad', 'básico'],
+        descripcion: 'AMD Ryzen 5, 8 GB RAM, peso de 1.6 kg. Perfecta para estudiantes que necesitan portabilidad sin gastar de más.',
+        ml_query: 'Lenovo IdeaPad Slim 3 Ryzen'
+      },
+      {
+        id: 11,
+        nombre: 'ASUS VivoBook 15',
+        categoria: 'laptop',
+        precio: 9999,
+        imagen_emoji: '💻',
+        tags: ['windows', 'trabajo', 'estudio', 'diseño'],
+        descripcion: 'Intel Core i5, 8 GB RAM, pantalla Full HD con panel OLED opcional. Versátil para trabajo y estudio.',
+        ml_query: 'ASUS VivoBook 15 i5'
+      },
+      {
+        id: 12,
+        nombre: 'HP Pavilion x360',
+        categoria: 'laptop',
+        precio: 12499,
+        imagen_emoji: '💻',
+        tags: ['windows', 'ligera', 'trabajo', 'portabilidad', 'diseño'],
+        descripcion: 'Convertible 2-en-1 con bisagra 360°, Intel Core i5, pantalla táctil Full HD. Ideal para creativos móviles.',
+        ml_query: 'HP Pavilion x360'
+      },
+      {
+        id: 13,
+        nombre: 'Acer Aspire 3',
+        categoria: 'laptop',
+        precio: 6499,
+        imagen_emoji: '💻',
+        tags: ['windows', 'estudio', 'básico', 'uso básico'],
+        descripcion: 'AMD Ryzen 3 o Intel Celeron, 8 GB RAM, diseño sólido. La opción más accesible para tareas básicas y estudio.',
+        ml_query: 'Acer Aspire 3 laptop'
+      },
+
+      // ─── AUDÍFONOS ───
+      {
+        id: 14,
+        nombre: 'Sony WH-1000XM5',
+        categoria: 'audifonos',
+        precio: 7499,
+        imagen_emoji: '🎧',
+        tags: ['over-ear', 'over-ear (diadema)', 'cancelación de ruido', 'cancelación', 'música', 'trabajo', 'trabajo y llamadas'],
+        descripcion: '8 micrófonos para cancelación activa de ruido líder, 30 h de batería y sonido Hi-Res. El rey del segmento.',
+        ml_query: 'Sony WH-1000XM5'
+      },
+      {
+        id: 15,
+        nombre: 'AirPods Pro 2',
+        categoria: 'audifonos',
+        precio: 5999,
+        imagen_emoji: '🎧',
+        tags: ['in-ear', 'in-ear (intraurales)', 'cancelación de ruido', 'cancelación', 'música', 'llamadas', 'trabajo y llamadas'],
+        descripcion: 'Chip H2, cancelación adaptativa, audio espacial personalizado. Los mejores intraurales del ecosistema Apple.',
+        ml_query: 'AirPods Pro 2da generacion'
+      },
+      {
+        id: 16,
+        nombre: 'JBL Tune 760NC',
+        categoria: 'audifonos',
+        precio: 1999,
+        imagen_emoji: '🎧',
+        tags: ['over-ear', 'over-ear (diadema)', 'cancelación de ruido', 'cancelación', 'música', 'larga batería'],
+        descripcion: 'Cancelación activa de ruido, 35 h de batería y pliegue para viaje. El mejor precio en diademas con ANC.',
+        ml_query: 'JBL Tune 760NC'
+      },
+      {
+        id: 17,
+        nombre: 'Jabra Evolve2 55',
+        categoria: 'audifonos',
+        precio: 8999,
+        imagen_emoji: '🎧',
+        tags: ['over-ear', 'over-ear (diadema)', 'trabajo', 'trabajo y llamadas', 'llamadas', 'cancelación de ruido', 'cancelación'],
+        descripcion: 'Diseñado para videollamadas: 6 micrófonos, ANC con modo conferencia y certificación MS Teams. Profesional.',
+        ml_query: 'Jabra Evolve2 55'
+      },
+      {
+        id: 18,
+        nombre: 'Sony WF-1000XM5',
+        categoria: 'audifonos',
+        precio: 4999,
+        imagen_emoji: '🎧',
+        tags: ['in-ear', 'in-ear (intraurales)', 'true-wireless', 'cancelación de ruido', 'cancelación', 'música', 'calidad de sonido'],
+        descripcion: 'Los mejores audífonos TWS de Sony: ANC líder, calidad de sonido Hi-Res y diseño compacto.',
+        ml_query: 'Sony WF-1000XM5'
+      },
+      {
+        id: 19,
+        nombre: 'JBL Free 2 TWS',
+        categoria: 'audifonos',
+        precio: 1499,
+        imagen_emoji: '🎧',
+        tags: ['true-wireless', 'true wireless', 'música', 'deportes', 'larga batería'],
+        descripcion: 'True wireless con 8 h de batería + case, resistencia al agua IPX5. Perfecto para el gym o el transporte.',
+        ml_query: 'JBL Free 2 TWS'
+      },
+      {
+        id: 20,
+        nombre: 'Jabra Elite 4 Active',
+        categoria: 'audifonos',
+        precio: 2499,
+        imagen_emoji: '🎧',
+        tags: ['in-ear', 'in-ear (intraurales)', 'deportes', 'llamadas', 'trabajo y llamadas', 'cancelación de ruido'],
+        descripcion: 'ANC, IP57 a prueba de sudor, 28 h de batería total. El compañero ideal para entrenar y hacer llamadas.',
+        ml_query: 'Jabra Elite 4 Active'
+      },
+      {
+        id: 21,
+        nombre: 'Samsung Galaxy Buds2 Pro',
+        categoria: 'audifonos',
+        precio: 3499,
+        imagen_emoji: '🎧',
+        tags: ['true-wireless', 'true wireless', 'cancelación de ruido', 'cancelación', 'música', 'calidad de sonido'],
+        descripcion: 'Audio 360° con ANC inteligente, integración perfecta con Galaxy. Sonido de alta resolución en formato tiny.',
+        ml_query: 'Samsung Galaxy Buds2 Pro'
+      },
+
+      // ─── TABLETS ───
+      {
+        id: 22,
+        nombre: 'iPad 10th Gen',
+        categoria: 'tablet',
+        precio: 8999,
+        imagen_emoji: '📟',
+        tags: ['apple', 'mediana', 'mediana (10-11")', 'entretenimiento', 'estudio'],
+        descripcion: 'Chip A14 Bionic, pantalla Liquid Retina 10.9", cámara frontal horizontal. La iPad de entrada más versátil.',
+        ml_query: 'iPad 10 generacion'
+      },
+      {
+        id: 23,
+        nombre: 'iPad mini 6',
+        categoria: 'tablet',
+        precio: 12499,
+        imagen_emoji: '📟',
+        tags: ['apple', 'compacta', 'compacta (<9")', 'portabilidad'],
+        descripcion: 'Chip A15 Bionic, pantalla 8.3" sin bordes, compatible con Apple Pencil 2. La tablet más portátil de Apple.',
+        ml_query: 'iPad mini 6ta generacion'
+      },
+      {
+        id: 24,
+        nombre: 'Samsung Galaxy Tab A9+',
+        categoria: 'tablet',
+        precio: 6499,
+        imagen_emoji: '📟',
+        tags: ['android', 'mediana', 'mediana (10-11")', 'entretenimiento'],
+        descripcion: 'Pantalla LCD 11" 90 Hz, 4 altavoces Dolby Atmos y carga de 45 W. Excelente relación calidad-precio.',
+        ml_query: 'Samsung Galaxy Tab A9+'
+      },
+      {
+        id: 25,
+        nombre: 'Xiaomi Pad 6',
+        categoria: 'tablet',
+        precio: 5999,
+        imagen_emoji: '📟',
+        tags: ['android', 'mediana', 'mediana (10-11")', 'entretenimiento', 'estudio'],
+        descripcion: 'Snapdragon 870, pantalla IPS 144 Hz, 8720 mAh. La mejor tablet Android en su rango de precio.',
+        ml_query: 'Xiaomi Pad 6'
+      },
+      {
+        id: 26,
+        nombre: 'Samsung Galaxy Tab S9 FE',
+        categoria: 'tablet',
+        precio: 9999,
+        imagen_emoji: '📟',
+        tags: ['android', 'grande', 'grande (>12")', 'trabajo', 'dibujo digital', 'dibujo'],
+        descripcion: 'Exynos 1380, pantalla 10.9" WUXGA, IP68, S Pen incluido. Para dibujo digital y productividad.',
+        ml_query: 'Samsung Galaxy Tab S9 FE'
+      },
+      {
+        id: 27,
+        nombre: 'Lenovo Tab M11',
+        categoria: 'tablet',
+        precio: 3999,
+        imagen_emoji: '📟',
+        tags: ['android', 'mediana', 'mediana (10-11")', 'básico', 'entretenimiento'],
+        descripcion: 'MediaTek Helio G88, pantalla 11" Full HD+, 7040 mAh. Perfecta para consumo de contenido y uso básico.',
+        ml_query: 'Lenovo Tab M11'
+      }
+    ];
+
+    /* ──────────────────────────────────────────
+       FILTROS POR CATEGORÍA
+    ────────────────────────────────────────── */
+    function getFilters(category) {
+      const map = {
+        celular: [
+          {
+            id: 'prioridad',
+            label: '¿Qué quieres priorizar?',
+            options: ['cámara', 'batería', 'rendimiento', 'pantalla']
+          },
+          {
+            id: 'uso',
+            label: '¿Cuál es tu uso principal?',
+            options: ['redes sociales', 'fotografía', 'trabajo', 'gaming']
+          },
+          {
+            id: 'marca',
+            label: '¿Tienes preferencia de marca?',
+            options: ['Apple', 'Samsung', 'Xiaomi', 'Motorola', 'Sin preferencia']
+          }
+        ],
+        laptop: [
+          {
+            id: 'uso',
+            label: '¿Para qué la usarás principalmente?',
+            options: ['estudio', 'trabajo', 'diseño', 'gaming', 'uso básico']
+          },
+          {
+            id: 'portabilidad',
+            label: '¿Necesitas cargarla seguido?',
+            options: ['sí, que sea ligera', 'no importa el peso']
+          },
+          {
+            id: 'so',
+            label: '¿Sistema operativo?',
+            options: ['Windows', 'macOS', 'Sin preferencia']
+          }
+        ],
+        audifonos: [
+          {
+            id: 'tipo',
+            label: '¿Qué tipo prefieres?',
+            options: ['over-ear (diadema)', 'in-ear (intraurales)', 'true wireless']
+          },
+          {
+            id: 'uso',
+            label: '¿Cuál es tu uso principal?',
+            options: ['música', 'trabajo y llamadas', 'deportes', 'gaming']
+          },
+          {
+            id: 'feature',
+            label: '¿Qué es lo más importante para ti?',
+            options: ['cancelación de ruido', 'larga batería', 'calidad de sonido', 'comodidad']
+          }
+        ],
+        tablet: [
+          {
+            id: 'uso',
+            label: '¿Cómo la usarás principalmente?',
+            options: ['entretenimiento', 'estudio', 'trabajo', 'dibujo digital']
+          },
+          {
+            id: 'tamaño',
+            label: '¿Qué tamaño prefieres?',
+            options: ['compacta (<9")', 'mediana (10-11")', 'grande (>12")']
+          },
+          {
+            id: 'ecosistema',
+            label: '¿Ecosistema preferido?',
+            options: ['Apple', 'Android', 'Sin preferencia']
+          }
+        ]
+      };
+      return map[category] || [];
+    }
+
+    /* ──────────────────────────────────────────
+       ALGORITMO DE SCORING
+    ────────────────────────────────────────── */
+    function scoreProduct(product, state) {
+      let score = 0;
+
+      // 1. Presupuesto
+      if (product.precio <= state.budget) {
+        score += 50;
+        // Bonus si aprovecha bien el presupuesto (70–100%)
+        if (product.precio >= state.budget * 0.7) score += 10;
+      }
+
+      // 2. Coincidencia de filtros
+      Object.values(state.filters).forEach(filterValue => {
+        if (!filterValue) return;
+        const normalized = filterValue.toLowerCase().trim();
+        const matched = product.tags.some(tag => {
+          const t = tag.toLowerCase().trim();
+          return t.includes(normalized) || normalized.includes(t);
+        });
+        if (matched) score += 15;
+      });
+
+      return score;
+    }
+
+    function getResults() {
+      const filtered = products.filter(p => p.categoria === state.category);
+      const scored = filtered.map(p => ({ ...p, score: scoreProduct(p, state) }));
+      scored.sort((a, b) => b.score - a.score);
+      return scored.filter(p => p.score > 0).slice(0, 6);
+    }
+
+    /* ──────────────────────────────────────────
+       AI SUMMARY
+    ────────────────────────────────────────── */
+    function getAISummary(state, count) {
+      const categoryNames = {
+        celular: 'celulares',
+        laptop: 'laptops',
+        audifonos: 'audífonos',
+        tablet: 'tablets'
+      };
+      const filters = Object.values(state.filters)
+        .filter(v => v && v !== 'Sin preferencia')
+        .join(', ');
+      const catName = categoryNames[state.category] || state.category;
+
+      if (count === 0) {
+        return `Con un presupuesto de <strong>$${state.budget.toLocaleString()} MXN</strong> para ${catName}, no encontré opciones que coincidan exactamente con todos tus filtros. Te mostramos las alternativas más cercanas.`;
+      }
+
+      return `Con un presupuesto de <strong>$${state.budget.toLocaleString()} MXN</strong> buscando ${catName}${filters ? `, priorizando <strong>${filters}</strong>` : ''}, encontré <strong>${count} opción${count === 1 ? '' : 'es'}</strong> compatible${count === 1 ? '' : 's'} con tu perfil.`;
+    }
+
+    /* ──────────────────────────────────────────
+       TIPS DE AHORRO
+    ────────────────────────────────────────── */
+    const savingsTips = {
+      celular: 'Los modelos del año anterior tienen specs muy similares y cuestan 30–40% menos. Busca el modelo "anterior" de la gama que te gustó.',
+      laptop: 'Una laptop reacondicionada certificada puede ahorrarte hasta 35%. Busca "Renewed" o "Reacondicionado" en Mercado Libre con garantía incluida.',
+      audifonos: 'Espera el Buen Fin, Hot Sale o Prime Day — los audífonos premium tienen descuentos de hasta 50%. Activa alertas de precio en Mercado Libre.',
+      tablet: 'El modelo Wi-Fi cuesta ~$1,500 menos que el LTE. Si usas tu celular como hotspot, no necesitas la versión con datos móviles.'
+    };
+
+    /* ──────────────────────────────────────────
+       MERCADO LIBRE URL
+    ────────────────────────────────────────── */
+    function getMercadoLibreURL(query) {
+      return `https://www.mercadolibre.com.mx/buscar/${query.trim().replace(/\s+/g, '+')}`;
+    }
+
+    function getAmazonURL(query) {
+      return `https://www.amazon.com.mx/s?k=${query.trim().replace(/\s+/g, '+')}`;
+    }
+
+    /* ──────────────────────────────────────────
+       NAVEGACIÓN
+    ────────────────────────────────────────── */
+    function showStep(n) {
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+      document.getElementById('results').classList.remove('active');
+      const target = document.getElementById(`step-${n}`);
+      if (target) {
+        target.classList.add('active');
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function goBack(n) {
+      showStep(n);
+    }
+
+    function goToStep2() {
+      const val = parseInt(document.getElementById('budget-input').value, 10);
+      if (!val || val <= 0) {
+        document.getElementById('budget-input').focus();
+        document.getElementById('budget-input').style.borderColor = 'var(--danger)';
+        setTimeout(() => {
+          document.getElementById('budget-input').style.borderColor = '';
+        }, 1500);
+        return;
+      }
+      state.budget = val;
+      state.category = '';
+      state.filters = {};
+      // Deselect all category cards
+      document.querySelectorAll('.category-card').forEach(c => c.classList.remove('selected'));
+      showStep(2);
+    }
+
+    function setQuickAmount(amount) {
+      document.getElementById('budget-input').value = amount;
+    }
+
+    function selectCategory(cat) {
+      state.category = cat;
+      // Highlight selected card
+      document.querySelectorAll('.category-card').forEach(c => c.classList.remove('selected'));
+      event.currentTarget.classList.add('selected');
+
+      // Render filters
+      renderFilters(cat);
+      state.filters = {};
+
+      setTimeout(() => showStep(3), 200);
+    }
+
+    function renderFilters(category) {
+      const container = document.getElementById('filters-container');
+      const filterGroups = getFilters(category);
+      container.innerHTML = '';
+
+      filterGroups.forEach(group => {
+        const div = document.createElement('div');
+        div.className = 'filter-group';
+        div.innerHTML = `
+          <div class="filter-label">${group.label}</div>
+          <div class="filter-options">
+            ${group.options.map(opt => `
+              <button
+                class="filter-option"
+                data-group="${group.id}"
+                data-value="${opt}"
+                onclick="selectFilter(this, '${group.id}', '${opt.replace(/'/g, "\\'")}')"
+              >${opt}</button>
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function selectFilter(btn, groupId, value) {
+      // Deselect others in same group
+      document.querySelectorAll(`.filter-option[data-group="${groupId}"]`).forEach(b => {
+        b.classList.remove('selected');
+      });
+      btn.classList.add('selected');
+      state.filters[groupId] = value;
+    }
+
+    function submitFilters() {
+      showLoading();
+    }
+
+    function showLoading() {
+      const overlay = document.getElementById('loading');
+      overlay.classList.add('active');
+      setTimeout(() => {
+        overlay.classList.remove('active');
+        showResults();
+      }, 1500);
+    }
+
+    function showResults() {
+      // Hide steps
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+
+      const resultsEl = document.getElementById('results');
+      resultsEl.classList.add('active');
+
+      const topProducts = getResults();
+
+      // AI Summary
+      document.getElementById('ai-summary-text').innerHTML = getAISummary(state, topProducts.length);
+
+      // Count label
+      document.getElementById('results-count').textContent =
+        topProducts.length > 0 ? `${topProducts.length} producto${topProducts.length === 1 ? '' : 's'}` : 'Sin resultados exactos';
+
+      // Products grid
+      const grid = document.getElementById('products-grid');
+      grid.innerHTML = '';
+
+      if (topProducts.length === 0) {
+        grid.innerHTML = `
+          <div class="no-results" style="grid-column: 1 / -1;">
+            <div class="no-results-emoji">🔍</div>
+            <h3>Sin resultados para ese presupuesto</h3>
+            <p>Intenta aumentar tu presupuesto o cambiar los filtros.</p>
+          </div>
+        `;
+      } else {
+        const maxScore = topProducts[0].score;
+
+        topProducts.forEach((product, idx) => {
+          const scorePercent = Math.round((product.score / Math.max(maxScore, 1)) * 100);
+          const isBest = idx === 0;
+          const withinBudget = product.precio <= state.budget;
+
+          const card = document.createElement('div');
+          card.className = 'product-card';
+          card.innerHTML = `
+            ${isBest ? '<div class="badge-best">★ Mejor opción</div>' : ''}
+            <div class="product-emoji">${product.imagen_emoji}</div>
+            <div class="product-name">${product.nombre}</div>
+            <div>
+              <div class="product-price">$${product.precio.toLocaleString()} <span class="product-price-label">MXN</span></div>
+              ${!withinBudget ? '<div style="font-size:0.78rem;color:var(--danger);margin-top:2px;">Supera tu presupuesto</div>' : ''}
+            </div>
+            <div class="product-desc">${product.descripcion}</div>
+            <div class="product-tags">
+              ${product.tags.slice(0, 3).map(t => `<span class="product-tag">${t}</span>`).join('')}
+            </div>
+            <div class="product-score">
+              <span>Compatibilidad</span>
+              <div class="score-bar">
+                <div class="score-fill" style="width: ${scorePercent}%"></div>
+              </div>
+              <span>${scorePercent}%</span>
+            </div>
+            <div class="product-buttons">
+              <a
+                href="${getMercadoLibreURL(product.ml_query)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-ml"
+              >
+                🛒 Ver en Mercado Libre
+              </a>
+              <a
+                href="${getAmazonURL(product.ml_query)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-amazon"
+              >
+                📦 Ver en Amazon
+              </a>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      // Savings tip
+      document.getElementById('savings-text').textContent = savingsTips[state.category] || '';
+
+      resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function restart() {
+      state.budget = 0;
+      state.category = '';
+      state.filters = {};
+      document.getElementById('budget-input').value = '';
+      document.getElementById('results').classList.remove('active');
+      document.querySelectorAll('.category-card').forEach(c => c.classList.remove('selected'));
+      showStep(1);
+      document.getElementById('header').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    /* ──────────────────────────────────────────
+       INIT
+    ────────────────────────────────────────── */
+    // Allow pressing Enter on budget input to continue
+    document.getElementById('budget-input').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') goToStep2();
+    });
+
+    // Format input display (optional UX: remove leading zeros)
+    document.getElementById('budget-input').addEventListener('input', function() {
+      if (this.value < 0) this.value = 0;
+    });
+  </script>
+
+</body>
+</html>
